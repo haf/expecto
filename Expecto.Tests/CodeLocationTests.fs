@@ -17,7 +17,7 @@ module CodeLocationSamples =
             "t2", (fun _ () -> ())
         ])
 
-    let testCaseAsyncExample = testCaseAsync "testCaseExample" <| async { ignore ()}
+    let testCaseAsyncExample = testCaseAsync "testCaseExample" <| fun () -> async { ignore ()}
     let testCaseWithCancelExample = testCaseWithCancel "testCaseWithCancelExample" <| fun (ct: System.Threading.CancellationToken) -> ()
     
     type Sample = {

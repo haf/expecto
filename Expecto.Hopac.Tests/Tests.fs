@@ -10,9 +10,9 @@ let rec private makeTest originalTest asyncTestFn =
   match originalTest with
   | TestCase (_,state)
   | TestList (_,state) ->
-    TestCase(Async asyncTestFn, state)
+    TestCase(Async (fun () -> asyncTestFn), state)
   | TestLabel (label,_,state) ->
-    TestLabel (label, TestCase(Async asyncTestFn, state), state)
+    TestLabel (label, TestCase(Async (fun () -> asyncTestFn), state), state)
   | Test.Sequenced (sequenced,test) ->
     Test.Sequenced (sequenced,makeTest test asyncTestFn)
 let assertTestFails test =

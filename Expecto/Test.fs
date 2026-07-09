@@ -122,7 +122,7 @@ module Test =
 
   /// Applies a timeout to a test.
   let timeout timeout (test: TestCode) : TestCode =
-    let timeoutAsync testAsync =
+    let timeoutAsync (testAsync: Async<unit>) : Async<unit> = 
       async {
         try
           let! async = Async.StartChild(testAsync, timeout)
@@ -131,13 +131,14 @@ module Test =
           let ts = TimeSpan.FromMilliseconds (float timeout)
           raise <| AssertException(sprintf "Timeout (%A)" ts)
       }
+    
 
     match test with
-    | Sync test -> async { test() } |> timeoutAsync |> Async
+    | Sync test -> (fun () -> async { test() }) >> timeoutAsync |> Async
     | SyncWithCancel test ->
       SyncWithCancel (fun ct ->
-        Async.StartImmediate(async { test ct } |> timeoutAsync)
+        Async.StartImmediate(timeoutAsync (async { test ct }))
       )
-    | Async test -> timeoutAsync test |> Async
+    | Async test -> (test >> timeoutAsync) |> Async
     | AsyncFsCheck (testConfig, stressConfig, test) ->
       AsyncFsCheck (testConfig, stressConfig, test >> timeoutAsync)

@@ -61,7 +61,7 @@ type FsCheckConfig =
 type TestCode =
   | Sync of stest: (unit -> unit)
   | SyncWithCancel of stest: (CancellationToken -> unit)
-  | Async of atest: Async<unit>
+  | Async of atest: (unit -> Async<unit>)
   | AsyncFsCheck of testConfig: FsCheckConfig option *
                     stressConfig: FsCheckConfig option *
                     test: (FsCheckConfig -> Async<unit>)

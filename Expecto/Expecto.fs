@@ -90,9 +90,9 @@ module Tests =
 
   let inline private deferTaskAsAsync (taskFactory: unit -> Task<unit>) =
     // Tasks are hot, they are start right away, so we need to defer the task creation
-    async {
+    (fun () -> async {
           do! taskFactory() |> Async.AwaitTask
-      }
+    })
 
   /// Builds an async test case from a task
   let inline testCaseTask name test = TestLabel(name, TestCase (Async (deferTaskAsAsync test),Normal), Normal)
@@ -155,7 +155,7 @@ module Tests =
   /// Applies a value to a list of partial async tests
   let inline testParamAsync param =
     Seq.map (fun (name, partialTest) ->
-      testCaseAsync name (partialTest param))
+      testCaseAsync name (fun () -> partialTest param))
 
   /// Applies a value to a list of partial task tests
   let inline testParamTask param =
@@ -210,11 +210,11 @@ module Tests =
     member __.Combine(p1, p2) = async.Combine(p1, p2)
     member __.TryFinally(p, cf) = async.TryFinally(p, cf)
     member __.TryWith(p, cf) = async.TryWith(p, cf)
-    member __.Run f =
+    member __.Run (f: Async<unit>) =
       match focusState with
-      | Normal -> testCaseAsync name f
-      | Focused -> ftestCaseAsync name f
-      | Pending -> ptestCaseAsync name f
+      | Normal -> testCaseAsync name (fun () -> f)
+      | Focused -> ftestCaseAsync name (fun () -> f)
+      | Pending -> ptestCaseAsync name (fun () -> f)
 
   /// Builds an async test case
   let inline testAsync name =
@@ -228,7 +228,8 @@ module Tests =
   /// Applies a function to a list of values to build async test cases
   let inline testFixtureAsync setupAsync =
     Seq.map (fun (name, partialTest) ->
-      testAsync name { do! setupAsync partialTest })
+      testAsync name { do! setupAsync partialTest }
+    )
   /// Builds an async theory test case
   let inline testTheoryAsync name cases test =
     let caseToTest case =

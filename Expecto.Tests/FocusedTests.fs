@@ -71,7 +71,7 @@ let focusedTests =
 [<Tests>]
 let all =
   testList "all focused tests" [
-    testCaseAsync "pending" <| async {
+    testCaseAsync "pending" <| fun () -> async {
       let! resultList = Impl.evalTestsSilent pendingTests
       let result = { results = resultList
                      duration = TimeSpan.Zero
@@ -82,7 +82,7 @@ let all =
       Seq.length result.passed ==? 3
       Seq.length result.ignored ==? 6
     }
-    testCaseAsync "focused" <| async {
+    testCaseAsync "focused" <| fun () -> async {
       let! result = Impl.evalTestsSilent focusedTests
       let result = { results = result
                      duration = TimeSpan.Zero

@@ -592,7 +592,7 @@ module Impl =
           | SyncWithCancel test ->
             test ct
           | Async test ->
-            do! test
+            do! test()
           | AsyncFsCheck (testConfig, stressConfig, test) ->
             let fsConfig =
               match config.stress with

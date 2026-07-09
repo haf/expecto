@@ -23,7 +23,7 @@ let properties =
 
 [<Tests>]
 let runFsCheckTests =
-  testCaseAsync "run" <| async {
+  testCaseAsync "run" <| fun () -> async {
     let! results = Impl.evalTestsSilent properties
     Expect.equal results.Length 4 "results length"
 
@@ -68,7 +68,7 @@ let focused =
 
 [<Tests>]
 let runFsCheckFocusedTests =
-  testCaseAsync "focused" <| async {
+  testCaseAsync "focused" <| fun () -> async {
     let! results = Impl.evalTestsSilent focused
     Expect.equal results.Length 2 "results length"
 
@@ -113,7 +113,7 @@ let config =
 
 [<Tests>]
 let runFsCheckConfigTests =
-  testCaseAsync "config" <| async {
+  testCaseAsync "config" <| fun () -> async {
     let! results = Impl.evalTestsSilent config
     Expect.equal results.Length 2 "results length"
 

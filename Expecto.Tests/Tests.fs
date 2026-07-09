@@ -213,7 +213,7 @@ let tests =
 #endif
 
     testList "Exception handling" [
-      testCaseAsync "Expecto ignore" <| async {
+      testCaseAsync "Expecto ignore" <| fun () -> async {
         let test () = skiptest "b"
         let test = TestCase (Sync test, Normal)
         let! result = Impl.evalTestsSilent test
@@ -388,8 +388,8 @@ let expecto =
     ]
 
     testSequenced <| testList "Timeout" [
-      testCaseAsync "fail" <| async {
-        let test = TestCase(Async.Sleep 100 |> Async |> Test.timeout 10, Normal)
+      testCaseAsync "fail" <| fun () -> async {
+        let test = TestCase((fun () -> Async.Sleep 100) |> Async |> Test.timeout 10, Normal)
         let! result = Impl.evalTestsSilent test
         let summary = { results = result
                         duration = TimeSpan.Zero
@@ -398,7 +398,7 @@ let expecto =
                         timedOut = [] }
         Seq.length summary.failed ==? 1
       }
-      testCaseAsync "pass" <| async {
+      testCaseAsync "pass" <| fun () -> async {
         let test = TestCase(Sync ignore |> Test.timeout 1000, Normal)
         let! result = Impl.evalTestsSilent test
         let summary = { results = result
@@ -694,7 +694,7 @@ let expecto =
     ]
 
     testList "transformations" [
-      testCaseAsync "multiple cultures" <| async {
+      testCaseAsync "multiple cultures" <| fun () -> async {
         let getCurrentCulture () : CultureInfo =
 #if NETCOREAPP1_1 || NETCOREAPP2_0
           System.Globalization.CultureInfo.CurrentCulture
@@ -720,7 +720,7 @@ let expecto =
               | SyncWithCancel test ->
                 test CancellationToken.None
               | Async test ->
-                do! test
+                do! test()
               | AsyncFsCheck (config, _, test) ->
                 let configOrDefault = match config with | Some c -> c | _ -> FsCheckConfig.defaultConfig
                 do! configOrDefault |> test
@@ -732,7 +732,7 @@ let expecto =
           Test.replaceTestCode <| fun name test ->
             testList (name) [
               for c in cultures ->
-                testCaseAsync c.Name (withCulture c test)
+                testCaseAsync c.Name (fun () -> withCulture c test)
             ]
 
         let atest = test "parse" {
@@ -831,17 +831,17 @@ let expecto =
 
       testList "throwsAsync" [
 
-        testCaseAsync "pass" <|
+        testCaseAsync "pass" <| fun () -> 
           Expect.throwsAsync (fun _ -> nullArg "") "Expected to throw an exception"
 
-        testCaseAsync "fail when exception is not raised" (
+        testCaseAsync "fail when exception is not raised" (fun () ->
           Expect.throwsAsync (fun _ -> async { () }) "Should fail because no exception is thrown"
         ) |> assertTestFails
       ]
 
       testList "throwsAsyncC" [
 
-        testCaseAsync "pass and call 'cont' when exception is raised" <| async {
+        testCaseAsync "pass and call 'cont' when exception is raised" <| fun () -> async {
           let mutable contCalled = false
           let exc = Exception()
           do!
@@ -855,11 +855,11 @@ let expecto =
           if not contCalled then failtest "'cont' is not called"
         }
 
-        testCaseAsync "fail when exception is not raised" (
+        testCaseAsync "fail when exception is not raised" (fun () ->
           Expect.throwsAsyncC (fun _ -> async { () }) (fun _ -> async { () })
         ) |> assertTestFails
 
-        testCaseAsync "do not call 'cont' if exception is not raised" <| async {
+        testCaseAsync "do not call 'cont' if exception is not raised" <| fun () -> async {
           let mutable contCalled = false
           try
             do! Expect.throwsAsyncC (fun _ -> async { () }) (fun e -> async { contCalled <- true })
@@ -872,20 +872,20 @@ let expecto =
 
       testList "throwsAsyncT" [
 
-        testCaseAsync "pass" <|
+        testCaseAsync "pass" <| fun () ->
           Expect.throwsAsyncT<ArgumentNullException> (fun _ -> nullArg "")
                                                      "Should throw null arg"
 
-        testCaseAsync "fail with incorrect exception" (
+        testCaseAsync "fail with incorrect exception" (fun () -> 
           Expect.throwsAsyncT<ArgumentException> (fun _ -> async { nullArg "" })
                                                  "Expected argument exception."
         ) |> assertTestFails
 
-        testCaseAsync "fail with no exception" (
+        testCaseAsync "fail with no exception" (fun () -> 
           Expect.throwsAsyncT<ArgumentNullException> (fun _ -> async { () }) "Ignore 'should' throw an exn, ;)"
         ) |> assertTestFails
 
-        testCaseAsync "give correct assert message on no exception" (
+        testCaseAsync "give correct assert message on no exception" (fun () -> 
           Expect.throwsAsyncT<ArgumentNullException> (fun _ -> async { () }) "Should throw null arg"
         ) |> assertTestFailsWithMsgContaining "Expected f to throw."
 
@@ -910,17 +910,17 @@ let expecto =
 
       testList "flipped throwsAsyncT" [
 
-        testCaseAsync "pass" <| (
+        testCaseAsync "pass" <| (fun () -> 
           (fun _ -> nullArg "") |> Flip.Expect.throwsAsyncT<ArgumentNullException>
                                                 "Should throw null arg"
         )
 
-        testCaseAsync "fail with incorrect exception" (
+        testCaseAsync "fail with incorrect exception" (fun () -> 
           (fun _ -> nullArg "") |> Flip.Expect.throwsAsyncT<ArgumentException>
                                             "Expected argument exception."
         ) |> assertTestFails
 
-        testCaseAsync "fail with no exception" (
+        testCaseAsync "fail with no exception" (fun () ->
           (fun _ -> async { () }) |> Flip.Expect.throwsAsyncT<ArgumentNullException> "Ignore 'should' throw an exn, ;)"
         ) |> assertTestFails
 
@@ -1567,7 +1567,7 @@ let expecto =
             then failwith "over 5"
         }
       for c in [-5; 1; 6] ->
-        testCaseAsync (sprintf "compare comp.exp. and normal with value %d" c) <| async {
+        testCaseAsync (sprintf "compare comp.exp. and normal with value %d" c) <| fun () -> async {
           let! normal = testNormal c |> Impl.evalTestsSilent
           let! compexp = testCompExp c |> Impl.evalTestsSilent
           let normalTag = (snd normal.[0]).result.tag
@@ -1603,16 +1603,16 @@ let popcountTest =
 let asyncTests =
   testList "async" [
 
-    testCaseAsync "simple" <| async {
+    testCaseAsync "simple" <| fun () -> async {
       Expect.equal 1 1 "1=1"
     }
 
-    testCaseAsync "let" <| async {
+    testCaseAsync "let" <| fun () -> async {
       let! n = async { return 1 }
       Expect.equal n 1 "n=1"
     }
 
-    testCaseAsync "can fail" <| async {
+    testCaseAsync "can fail" <| fun () -> async {
       let! n = async { return 2 }
       Expect.equal n 1 "n=1"
     } |> assertTestFails

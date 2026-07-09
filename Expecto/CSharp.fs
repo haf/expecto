@@ -57,21 +57,21 @@ module Runner =
   [<CompiledName("TestCase")>]
   let TestCaseA(name, test: System.Action) = testCase name test.Invoke
   [<CompiledName("TestCase")>]
-  let TestCaseT(name, test: Task) = testCaseAsync name (Async.AwaitTask test)
+  let TestCaseT(name, test: Task) = testCaseAsync name (fun () -> Async.AwaitTask test)
   [<CompiledName("TestCase")>]
-  let TestCaseFT(name, test: System.Func<Task>) = testCaseAsync name (async { do! Async.AwaitTask (test.Invoke()) })
+  let TestCaseFT(name, test: System.Func<Task>) = testCaseAsync name (fun () -> async { do! Async.AwaitTask (test.Invoke()) })
   [<CompiledName("PendingTestCase")>]
   let PendingTestCaseA(name, test: System.Action) = ptestCase name test.Invoke
   [<CompiledName("PendingTestCase")>]
-  let PendingTestCaseT(name, test: Task) = ptestCaseAsync name (Async.AwaitTask test)
+  let PendingTestCaseT(name, test: Task) = ptestCaseAsync name (fun () -> Async.AwaitTask test)
   [<CompiledName("PendingTestCase")>]
-  let PendingTestCaseFT(name, test: System.Func<Task>) = ptestCaseAsync name (async { do! Async.AwaitTask (test.Invoke()) })
+  let PendingTestCaseFT(name, test: System.Func<Task>) = ptestCaseAsync name (fun () ->  async { do! Async.AwaitTask (test.Invoke()) })
   [<CompiledName("FocusedTestCase")>]
   let FocusedTestCaseA(name, test: System.Action) = ftestCase name test.Invoke
   [<CompiledName("FocusedTestCase")>]
-  let FocusedTestCaseT(name, test: Task) = ftestCaseAsync name (Async.AwaitTask test)
+  let FocusedTestCaseT(name, test: Task) = ftestCaseAsync name (fun () ->  Async.AwaitTask test)
   [<CompiledName("FocusedTestCase")>]
-  let FocusedTestCaseFT(name, test: System.Func<Task>) = ftestCaseAsync name (async { do! Async.AwaitTask (test.Invoke()) })
+  let FocusedTestCaseFT(name, test: System.Func<Task>) = ftestCaseAsync name (fun () ->  async { do! Async.AwaitTask (test.Invoke()) })
 
   let TestSequenced(test: Test) = testSequenced test
 
