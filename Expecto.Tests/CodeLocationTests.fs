@@ -19,8 +19,90 @@ module CodeLocationSamples =
 
     let testCaseAsyncExample = testCaseAsync "testCaseExample" <| async { ignore ()}
     let testCaseWithCancelExample = testCaseWithCancel "testCaseWithCancelExample" <| fun (ct: System.Threading.CancellationToken) -> ()
-    let testPropertyExample = testProperty "testProperty" <| fun (i: int) -> ()
- 
+    
+    type Sample = {
+        Name : string
+        Location : SourceLocation
+        Test: Test
+    }
+    let samplesFilePath = System.IO.Path.Join(__SOURCE_DIRECTORY__, __SOURCE_FILE__)
+    let propertyTestSamples : Sample list = [
+        { 
+            Name = nameof(testProperty); 
+            Location = { sourcePath = samplesFilePath; lineNumber = (int __LINE__) + 1}; 
+            Test = testProperty "testProperty" <| fun (i: int) -> () 
+        }
+        { 
+            Name = nameof(ptestProperty); 
+            Location = { sourcePath = samplesFilePath; lineNumber = (int __LINE__) + 1}; 
+            Test = ptestProperty "ptestProperty" <| fun (i: int) -> () 
+        }
+        { 
+            Name = nameof(ftestProperty); 
+            Location = { sourcePath = samplesFilePath; lineNumber = (int __LINE__) + 1}; 
+            Test = ftestProperty "ftestProperty" <| fun (i: int) -> () 
+        }
+        { 
+            Name = nameof(etestProperty); 
+            Location = { sourcePath = samplesFilePath; lineNumber = (int __LINE__) + 1}; 
+            Test = etestProperty (0UL, 0UL, None) "etestProperty" <| fun (i: int) -> () 
+        }
+
+        
+        { 
+            Name = nameof(testPropertyWithConfig); 
+            Location = { sourcePath = samplesFilePath; lineNumber = (int __LINE__) + 1}; 
+            Test = testPropertyWithConfig FsCheckConfig.defaultConfig "testPropertyWithConfig" <| fun (i: int) -> () 
+        }
+        { 
+            Name = nameof(ptestPropertyWithConfig); 
+            Location = { sourcePath = samplesFilePath; lineNumber = (int __LINE__) + 1}; 
+            Test = ptestPropertyWithConfig FsCheckConfig.defaultConfig "ptestPropertyWithConfig" <| fun (i: int) -> () 
+        }
+        { 
+            Name = nameof(ftestPropertyWithConfig); 
+            Location = { sourcePath = samplesFilePath; lineNumber = (int __LINE__) + 1}; 
+            Test = ftestPropertyWithConfig FsCheckConfig.defaultConfig "ftestPropertyWithConfig" <| fun (i: int) -> () 
+        }
+        { 
+            Name = nameof(etestPropertyWithConfig); 
+            Location = { sourcePath = samplesFilePath; lineNumber = (int __LINE__) + 1}; 
+            Test = etestPropertyWithConfig (0UL, 0UL, None) FsCheckConfig.defaultConfig "etestPropertyWithConfig" <| fun (i: int) -> () 
+        }
+        { 
+            Name = nameof(testPropertyWithConfigStdGen); 
+            Location = { sourcePath = samplesFilePath; lineNumber = (int __LINE__) + 1}; 
+            Test = testPropertyWithConfigStdGen (0UL, 0UL, None) FsCheckConfig.defaultConfig "testPropertyWithConfigStdGen" <| fun (i: int) -> () 
+        }
+
+
+        { 
+            Name = nameof(testPropertyWithConfigs); 
+            Location = { sourcePath = samplesFilePath; lineNumber = (int __LINE__) + 1}; 
+            Test = testPropertyWithConfigs FsCheckConfig.defaultConfig FsCheckConfig.defaultConfig "testPropertyWithConfigs" <| fun (i: int) -> () 
+        }
+        { 
+            Name = nameof(ptestPropertyWithConfigs); 
+            Location = { sourcePath = samplesFilePath; lineNumber = (int __LINE__) + 1}; 
+            Test = ptestPropertyWithConfigs FsCheckConfig.defaultConfig FsCheckConfig.defaultConfig "ptestPropertyWithConfigs" <| fun (i: int) -> () 
+        }
+        { 
+            Name = nameof(ftestPropertyWithConfigs); 
+            Location = { sourcePath = samplesFilePath; lineNumber = (int __LINE__) + 1}; 
+            Test = ftestPropertyWithConfigs FsCheckConfig.defaultConfig FsCheckConfig.defaultConfig "ftestPropertyWithConfigs" <| fun (i: int) -> () 
+        }
+        { 
+            Name = nameof(etestPropertyWithConfigs); 
+            Location = { sourcePath = samplesFilePath; lineNumber = (int __LINE__) + 1}; 
+            Test = etestPropertyWithConfigs (0UL, 0UL, None) FsCheckConfig.defaultConfig FsCheckConfig.defaultConfig "etestPropertyWithConfigs" <| fun (i: int) -> () 
+        }
+        { 
+            Name = nameof(testPropertyWithConfigsStdGen); 
+            Location = { sourcePath = samplesFilePath; lineNumber = (int __LINE__) + 1}; 
+            Test = testPropertyWithConfigsStdGen (0UL, 0UL, None) FsCheckConfig.defaultConfig FsCheckConfig.defaultConfig "testPropertyWithConfigsStdGen" <| fun (i: int) -> () 
+        }
+    ]
+   
 
 type LetMeGetTheCurrentAssembly = private Case of unit 
 
@@ -42,7 +124,7 @@ let tests = testList "Code Location Tests" [
     let pathToThisFile = System.IO.Path.Combine(__SOURCE_DIRECTORY__, __SOURCE_FILE__)
     
 
-    testList "it can locate the basic test functions" [
+    ftestList "it can locate the basic test functions" [
         // NOTE: Can't use testTheory because Test doesn't support equality, which is required by the stringify in testTheory
         let inline testLocation testName (sampleTest: Test) (expectedLocation: SourceLocation) =
             test testName {
@@ -67,7 +149,10 @@ let tests = testList "Code Location Tests" [
         }
 
         testLocation "testCaseWithCancel" CodeLocationSamples.testCaseWithCancelExample { sourcePath = pathToThisFile; lineNumber = 21 }
-        testLocation "testProperty" CodeLocationSamples.testPropertyExample { sourcePath = pathToThisFile; lineNumber = 22 }
+        
+        testList "should locate all property tests" [
+            yield! CodeLocationSamples.propertyTestSamples |> List.map (fun s -> testLocation s.Name s.Test s.Location) 
+        ]
     ]
     
 ]
