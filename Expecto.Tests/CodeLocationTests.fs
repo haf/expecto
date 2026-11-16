@@ -124,7 +124,7 @@ let tests = testList "Code Location Tests" [
     let pathToThisFile = System.IO.Path.Combine(__SOURCE_DIRECTORY__, __SOURCE_FILE__)
     
 
-    ftestList "it can locate the basic test functions" [
+    testList "it can locate the basic test functions" [
         // NOTE: Can't use testTheory because Test doesn't support equality, which is required by the stringify in testTheory
         let inline testLocation testName (sampleTest: Test) (expectedLocation: SourceLocation) =
             test testName {
