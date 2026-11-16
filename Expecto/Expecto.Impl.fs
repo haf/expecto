@@ -961,8 +961,12 @@ module Impl =
         let t = getFuncTypeToUse test asm
         let m = getFSharpFuncInvoke t
         (t.FullName, m.Name)
-      | Async _ | AsyncFsCheck _ ->
+      | Async _ -> 
         ("Unknown Async", "Unknown Async")
+      | AsyncFsCheck  (_, _, test) ->
+        let t = getFuncTypeToUse test asm
+        let m = getFSharpFuncInvoke t
+        (t.FullName, m.Name)
 
     // Load the list of types in the test assembly and cache the data
     // Ref https://github.com/haf/expecto/issues/517 for comments on the performance

@@ -19,7 +19,8 @@ module CodeLocationSamples =
 
     let testCaseAsyncExample = testCaseAsync "testCaseExample" <| async { ignore ()}
     let testCaseWithCancelExample = testCaseWithCancel "testCaseWithCancelExample" <| fun (ct: System.Threading.CancellationToken) -> ()
-
+    let testPropertyExample = testProperty "testProperty" <| fun (i: int) -> ()
+ 
 
 type LetMeGetTheCurrentAssembly = private Case of unit 
 
@@ -66,6 +67,7 @@ let tests = testList "Code Location Tests" [
         }
 
         testLocation "testCaseWithCancel" CodeLocationSamples.testCaseWithCancelExample { sourcePath = pathToThisFile; lineNumber = 21 }
+        testLocation "testProperty" CodeLocationSamples.testPropertyExample { sourcePath = pathToThisFile; lineNumber = 22 }
     ]
     
 ]
