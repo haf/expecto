@@ -928,7 +928,7 @@ module Impl =
     // the function of interest (i.e., the one in the test assembly, and for which we
     // might be able to find corresponding source code) is referred to in a field
     // of the function object.
-    let isFsharpFuncType t =
+    let isFsharpFuncType<'input,'output> t =
       let baseType =
         let rec findBase (t:Type) =
           if t.GetTypeInfo().BaseType |> isNull || t.GetTypeInfo().BaseType = typeof<obj> then
@@ -936,28 +936,31 @@ module Impl =
           else
             findBase (t.GetTypeInfo().BaseType)
         findBase t
-      baseType.GetTypeInfo().IsGenericType && baseType.GetTypeInfo().GetGenericTypeDefinition() = typedefof<FSharpFunc<unit, unit>>
+      baseType.GetTypeInfo().IsGenericType && baseType.GetTypeInfo().GetGenericTypeDefinition() = typedefof<FSharpFunc<'input,'output>>
 
-    let getFuncTypeToUse (testFunc:unit->unit) (asm:Assembly) =
+    let getFuncTypeToUse (testFunc:'input->'output) (asm:Assembly) =
       let t = testFunc.GetType()
       if t.GetTypeInfo().Assembly.FullName = asm.FullName then
         t
       else
         let nestedFunc =
           t.GetTypeInfo().GetFields()
-          |> Array.tryFind (fun f -> isFsharpFuncType f.FieldType)
+          |> Array.tryFind (fun f -> isFsharpFuncType<'input,'output> f.FieldType)
         match nestedFunc with
         | Some f -> f.GetValue(testFunc).GetType()
         | None -> t
 
     let getMethodName asm testCode =
+      let getFSharpFuncInvoke (funcType: Type) = funcType.GetTypeInfo().GetMethods () |> Array.find (fun m -> (m.Name = "Invoke") && (m.DeclaringType = funcType))
       match testCode with
       | Sync test ->
         let t = getFuncTypeToUse test asm
         let m = t.GetTypeInfo().GetMethods () |> Array.find (fun m -> (m.Name = "Invoke") && (m.DeclaringType = t))
         (t.FullName, m.Name)
-      | SyncWithCancel _ ->
-        ("Unknown SyncWithCancel", "Unknown SyncWithCancel")
+      | SyncWithCancel test ->
+        let t = getFuncTypeToUse test asm
+        let m = getFSharpFuncInvoke t
+        (t.FullName, m.Name)
       | Async _ | AsyncFsCheck _ ->
         ("Unknown Async", "Unknown Async")
 
