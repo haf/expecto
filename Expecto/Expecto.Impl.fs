@@ -961,8 +961,10 @@ module Impl =
         let t = getFuncTypeToUse test asm
         let m = getFSharpFuncInvoke t
         (t.FullName, m.Name)
-      | Async _ -> 
-        ("Unknown Async", "Unknown Async")
+      | Async test -> 
+        let t = getFuncTypeToUse test asm
+        let m = getFSharpFuncInvoke t
+        (t.FullName, m.Name)
       | AsyncFsCheck  (_, _, test) ->
         let t = getFuncTypeToUse test asm
         let m = getFSharpFuncInvoke t

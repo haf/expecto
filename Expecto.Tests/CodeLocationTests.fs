@@ -153,6 +153,8 @@ let tests = testList "Code Location Tests" [
         testList "should locate all property tests" [
             yield! CodeLocationSamples.propertyTestSamples |> List.map (fun s -> testLocation s.Name s.Test s.Location) 
         ]
+
+        testLocation "testCaseAsync" CodeLocationSamples.testCaseAsyncExample { sourcePath = pathToThisFile; lineNumber = 20 }
     ]
     
 ]
