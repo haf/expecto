@@ -712,6 +712,12 @@ let properties =
 Tests.runTestsWithCLIArgs [] [||] properties
 ```
 
+You can also use `Expect.*` assertions inside a property instead of
+returning a boolean predicate. When such an assertion fails, the failure
+output shows its message (including the expected and actual values for
+the shrunk case) together with the generated and shrunk parameters,
+without a stack trace.
+
 You can freely mix testProperty with testCase and testList. The config looks
 like the following.
 
