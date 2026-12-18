@@ -955,7 +955,7 @@ module Impl =
       match testCode with
       | Sync test ->
         let t = getFuncTypeToUse test asm
-        let m = t.GetTypeInfo().GetMethods () |> Array.find (fun m -> (m.Name = "Invoke") && (m.DeclaringType = t))
+        let m = getFSharpFuncInvoke t
         (t.FullName, m.Name)
       | SyncWithCancel test ->
         let t = getFuncTypeToUse test asm
