@@ -151,3 +151,66 @@ Focus on error:
 [<Tests>]
 let runFsCheckReplaySeedMigrationTests =
   testProperty "int32/uint64 roundtrip" <| fun (FsCheck.DoNotSize(n)) -> n = int32 (uint64 n)
+
+let expectInProperty =
+  testList "FsCheck expect in property" [
+    etestProperty (1UL,3UL,Some 50) "Deliberately failing expect" <|
+      fun a b c ->
+        Expect.equal (a * (b + c)) (a * a + a * c)
+          "product does not distribute"
+        true
+
+    etestProperty (1UL,3UL,Some 50) "Deliberately failing failtest" <|
+      fun a b c ->
+        failtestNoStack "custom failure message"
+  ]
+
+[<Tests>]
+let runFsCheckExpectInPropertyTests =
+  testCaseAsync "expect in property" <| async {
+    let! results = Impl.evalTestsSilent expectInProperty
+    Expect.equal results.Length 2 "results length"
+
+    let getFailure name =
+      results
+      |> Seq.filter (fun (r,_) -> r.name=name)
+      |> Seq.head
+      |> snd
+      |> fun s -> s.result
+
+    let stripColours (s: string) =
+      System.Text.RegularExpressions.Regex.Replace(
+        s, "\u001b\\[[0-9;]*m", "")
+
+    match getFailure
+            ["FsCheck expect in property";"Deliberately failing expect"] with
+    | TestResult.Failed actual ->
+      let actual = stripColours actual
+      Expect.stringContains actual "product does not distribute."
+        "It should show the Expect message."
+      Expect.stringContains actual "expected: 1"
+        "It should show the expected value for the shrunk case."
+      Expect.stringContains actual "actual: 0"
+        "It should show the actual value for the shrunk case."
+      Expect.stringContains actual "Shrunk 9 times to:\n\t1 0 0"
+        "It should still show the shrunk parameters."
+      Expect.isFalse (actual.Contains "AssertException")
+        "It should not show the exception type."
+      Expect.isFalse (actual.Contains "at Expecto.")
+        "It should not show a stack trace."
+    | x ->
+      failtestf "Expected Failed, actual was: %A" x
+
+    match getFailure
+            ["FsCheck expect in property";"Deliberately failing failtest"] with
+    | TestResult.Failed actual ->
+      let actual = stripColours actual
+      Expect.stringContains actual "custom failure message"
+        "It should show the failtestNoStack message."
+      Expect.isFalse (actual.Contains "FailedException")
+        "It should not show the exception type."
+      Expect.isFalse (actual.Contains "at Expecto.")
+        "It should not show a stack trace."
+    | x ->
+      failtestf "Expected Failed, actual was: %A" x
+  }
