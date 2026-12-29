@@ -111,13 +111,17 @@ let expectInProperty =
     etestProperty (1UL,2UL,None) "Deliberately failing failtest" <|
       fun a b c ->
         failtestNoStack "custom failure message"
+
+    etestProperty (1UL,2UL,None) "Deliberately failing non-expecto exception" <|
+      fun (a: int) (b: int) (c: int) ->
+        raise (System.InvalidOperationException "boom from property") : unit
   ]
 
 [<Tests>]
 let runFsCheckExpectInPropertyTests =
   testCaseAsync "expect in property" <| async {
     let! results = Impl.evalTestsSilent expectInProperty
-    Expect.equal results.Length 2 "results length"
+    Expect.equal results.Length 3 "results length"
 
     let getFailure name =
       results
@@ -159,6 +163,17 @@ let runFsCheckExpectInPropertyTests =
         "It should not show the exception type."
       Expect.isFalse (actual.Contains "at Expecto.")
         "It should not show a stack trace."
+    | x ->
+      failtestf "Expected Failed, actual was: %A" x
+
+    match getFailure
+            ["FsCheck expect in property";"Deliberately failing non-expecto exception"] with
+    | TestResult.Failed actual ->
+      let actual = stripColours actual
+      Expect.stringContains actual "System.InvalidOperationException: boom from property"
+        "It should show the non-expecto exception type and message."
+      Expect.stringContains actual "at "
+        "It should preserve the stack trace for non-expecto exceptions."
     | x ->
       failtestf "Expected Failed, actual was: %A" x
   }
