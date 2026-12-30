@@ -1,3 +1,6 @@
+### 11.1.2 - 2026-12-29
+- Simplify assertion messages in property tests PR #537. Thanks @flaviomartil
+
 ### 11.1.1 - 2026-10-09
 - Fix console deadlock on Unix by locking Console.Out first PR #536. Thanks @nojaf
 - Fix truncated tests names in NUnit and JUnit test summaries by joining the name segments using joinWith PR #535. Thanks @nojaf
