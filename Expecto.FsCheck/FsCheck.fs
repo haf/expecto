@@ -86,9 +86,17 @@ module ExpectoFsCheck =
               let focus =
                 sprintf "Focus on error:\n\t%s (%A, %A, None) \"%s\"" methodName (uint64 std) (uint64 gen) name
 
-              sprintf "Failed after %s. %s%s\nResult:\n\t%A\n%s%s%s"
+              // Expect.* failures (AssertException/FailedException) already
+              // carry the expected/actual message; show it without the
+              // exception type and stack trace that `%A` would add.
+              let result =
+                match outcome with
+                | Outcome.Exception (:? ExpectoException as e) -> e.Message
+                | _ -> sprintf "%A" outcome
+
+              sprintf "Failed after %s. %s%s\nResult:\n\t%s\n%s%s%s"
                       (numTests data.NumberOfTests) parameters shrunk
-                      outcome labels (stampsToString data.Stamps) focus
+                      result labels (stampsToString data.Stamps) focus
               |> FailedException
               |> raise
 
