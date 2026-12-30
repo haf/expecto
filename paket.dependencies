@@ -10,6 +10,11 @@ nuget DiffPlex ~> 1.5
 nuget Mono.Cecil ~> 0.11
 nuget BenchmarkDotNet ~> 0.14.0
 
+// fix CVE-2026-128145 in System.Text.Json which is a transitive dependency of BenchmarkDotNet. Does not change the package requirement for consumers
+nuget System.Text.Json ~> 10 >= 10.0.16
+nuget System.Text.Encodings.Web ~> 10
+nuget System.IO.Pipelines ~> 10
+
 group Build
   source https://api.nuget.org/v3/index.json
   storage none
