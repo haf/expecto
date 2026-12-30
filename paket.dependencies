@@ -36,10 +36,10 @@ group Build
   nuget nosln
 
   // Fix security vulnerability in a transitive package CVE-2023-29331
-  nuget System.Security.Cryptography.Pkcs >= 7.0.2
-  // CVE-2024-30105
-  nuget System.Text.Json >= 8.0.4
+  nuget System.Security.Cryptography.Pkcs >= 10.0.13
+  // CVE-2024-30105, CVE-2026-128145
+  nuget System.Text.Json >= 10.0.16
   // CVE-2024-38095
   nuget System.Formats.Asn1 >= 8.0.1
   // CVE-2026-33116
-  nuget System.Security.Cryptography.Xml >= 10.0.7
+  nuget System.Security.Cryptography.Xml >= 10.0.13
